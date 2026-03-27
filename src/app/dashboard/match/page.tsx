@@ -3,21 +3,30 @@
 
 import { useState } from "react";
 import { matchResumeToJobRole, MatchResumeToJobRoleOutput } from "@/ai/flows/match-resume-to-job-role";
+import { generateImprovedResume } from "@/ai/flows/generate-improved-resume";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Search, Loader2, Sparkles, AlertCircle, CheckCircle2, Bot, ArrowRight } from "lucide-react";
+import { Search, Loader2, Sparkles, AlertCircle, CheckCircle2, Bot, ArrowRight, Copy, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 export default function MatchPage() {
   const [jobDescription, setJobDescription] = useState("");
   const [resumeText, setResumeText] = useState("");
   const [isMatching, setIsMatching] = useState(false);
   const [result, setResult] = useState<MatchResumeToJobRoleOutput | null>(null);
+  
+  // Rewriting state
+  const [isRewriting, setIsRewriting] = useState(false);
+  const [rewrittenResume, setRewrittenResume] = useState<string | null>(null);
+  const [isRewriteModalOpen, setIsRewriteModalOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const { toast } = useToast();
 
   const handleMatch = async () => {
@@ -51,6 +60,40 @@ export default function MatchPage() {
     } finally {
       setIsMatching(false);
     }
+  };
+
+  const handleRewrite = async () => {
+    if (!result || !resumeText) return;
+
+    setIsRewriting(true);
+    try {
+      const rewriteResult = await generateImprovedResume({
+        originalResumeText: resumeText,
+        improvementSuggestions: `Target Job Description: ${jobDescription}\n\nMissing Skills to include: ${result.missingSkills.join(", ")}\n\nFeedback: ${result.explanation}`
+      });
+      setRewrittenResume(rewriteResult.improvedResumeText);
+      setIsRewriteModalOpen(true);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Rewriting failed",
+        description: "An error occurred while trying to rewrite your resume.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsRewriting(false);
+    }
+  };
+
+  const copyToClipboard = () => {
+    if (!rewrittenResume) return;
+    navigator.clipboard.writeText(rewrittenResume);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+    toast({
+      title: "Copied!",
+      description: "Resume text copied to clipboard."
+    });
   };
 
   return (
@@ -170,14 +213,54 @@ export default function MatchPage() {
                   <h4 className="font-bold text-lg mb-1">Boost Your Score Instantly</h4>
                   <p className="text-sm text-muted-foreground">Our AI can help you rewrite sections of your resume to better highlight these missing skills.</p>
                 </div>
-                <Button className="rounded-xl px-8 shadow-md">
-                  Upgrade to Pro Rewriter <ArrowRight className="h-4 w-4 ml-2" />
+                <Button 
+                  className="rounded-xl px-8 shadow-md"
+                  onClick={handleRewrite}
+                  disabled={isRewriting}
+                >
+                  {isRewriting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Rewriting...
+                    </>
+                  ) : (
+                    <>
+                      Rewrite with AI <ArrowRight className="h-4 w-4 ml-2" />
+                    </>
+                  )}
                 </Button>
               </div>
             </CardContent>
           </Card>
         </div>
       )}
+
+      {/* Rewrite Result Dialog */}
+      <Dialog open={isRewriteModalOpen} onOpenChange={setIsRewriteModalOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" />
+              AI Rewritten Resume
+            </DialogTitle>
+            <DialogDescription>
+              We've optimized your resume to better match the job description and include missing skills.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-grow overflow-y-auto my-4 p-6 bg-slate-50 rounded-xl border font-mono text-sm whitespace-pre-wrap">
+            {rewrittenResume}
+          </div>
+          <DialogFooter className="flex flex-col sm:flex-row gap-3">
+            <Button variant="outline" className="rounded-xl" onClick={() => setIsRewriteModalOpen(false)}>
+              Close
+            </Button>
+            <Button className="rounded-xl gap-2" onClick={copyToClipboard}>
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied" : "Copy to Clipboard"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

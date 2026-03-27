@@ -64,16 +64,22 @@ export default function LandingPage() {
               </div>
               <div className="flex-1 relative">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                  <Image 
-                    src={heroImg?.imageUrl || ""} 
-                    alt={heroImg?.description || ""} 
-                    width={1200} 
-                    height={800}
-                    className="object-cover"
-                    priority
-                    data-ai-hint="professional laptop"
-                  />
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-lg border animate-bounce-slow">
+                  {heroImg ? (
+                    <Image 
+                      src={heroImg.imageUrl} 
+                      alt={heroImg.description} 
+                      width={1200} 
+                      height={800}
+                      className="object-cover"
+                      priority
+                      data-ai-hint={heroImg.imageHint}
+                    />
+                  ) : (
+                    <div className="w-full aspect-[1200/800] bg-slate-100 flex items-center justify-center">
+                      <BarChart3 className="h-12 w-12 text-slate-300" />
+                    </div>
+                  )}
+                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-lg border">
                     <div className="flex items-center gap-3">
                       <div className="bg-green-100 p-2 rounded-full">
                         <BarChart3 className="h-5 w-5 text-green-600" />
