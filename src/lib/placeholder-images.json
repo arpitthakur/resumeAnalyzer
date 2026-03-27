@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "Professional working on a laptop with data visualizations",
+      "imageUrl": "https://picsum.photos/seed/resumepro1/1200/800",
+      "imageHint": "professional laptop"
+    },
+    {
+      "id": "feature-score",
+      "description": "Abstract representation of a score or rating",
+      "imageUrl": "https://picsum.photos/seed/score/400/300",
+      "imageHint": "score rating"
+    },
+    {
+      "id": "feature-skills",
+      "description": "Icons representing diverse professional skills",
+      "imageUrl": "https://picsum.photos/seed/skills/400/300",
+      "imageHint": "skills brain"
+    },
+    {
+      "id": "feature-matching",
+      "description": "Puzzle pieces fitting together perfectly",
+      "imageUrl": "https://picsum.photos/seed/matching/400/300",
+      "imageHint": "matching puzzle"
+    }
+  ]
 }

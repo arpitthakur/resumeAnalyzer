@@ -1,4 +1,3 @@
-
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
@@ -9,7 +8,6 @@ import {
   Search, 
   BarChart3, 
   Zap, 
-  ShieldCheck,
   Sparkles
 } from "lucide-react";
 import Image from "next/image";
@@ -64,7 +62,7 @@ export default function LandingPage() {
               </div>
               <div className="flex-1 relative">
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                  {heroImg ? (
+                  {heroImg?.imageUrl ? (
                     <Image 
                       src={heroImg.imageUrl} 
                       alt={heroImg.description} 
